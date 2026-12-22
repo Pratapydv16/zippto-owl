@@ -302,6 +302,27 @@ def build_final_report(chart_paths: list[str]) -> str:
         Paragraph("Date: December 21, 2026", body),
         PageBreak(),
 
+        Paragraph("EXECUTIVE CFO DECISION MEMO (ONE-PAGE SUMMARY)", h1),
+        Paragraph(
+            "<b>Decision: MODIFY &amp; SELECTIVELY PAUSE (DO NOT SCALE FREE NIGHT DELIVERY).</b> "
+            "Pause night shifts in <b>Hyderabad (-INR 52.14/order)</b> and <b>Gurugram (-INR 50.65/order)</b> immediately, "
+            "and modify <b>Bengaluru (-INR 1.77/order)</b> and <b>Mumbai (-INR 9.41/order)</b> to paid delivery (INR 25–35) with higher MOV thresholds.",
+            body,
+        ),
+        Paragraph(
+            "<b>Three Quantitative Proofs:</b> (1) Night orders lost <b>-INR 631,513 (-INR 21.52/order)</b> vs Day <b>+INR 97.17/order</b> due to INR 58/order night rider costs "
+            "and INR 2,300/store-night fixed overhead (896 store-nights = INR 2.06M). (2) In the 42,000-user RCT, free delivery reduced contribution margin per assigned user "
+            "by <b>-4.34% (INR 311.97 vs INR 326.13, FDR p &lt; 0.0001)</b> while its +36.57% Week-1 lift decayed completely to <b>-0.03% (p = 0.994) by Week 8</b>. "
+            "(3) There is zero statistically significant daytime spillover (p = 0.275) and night refund rate is 50% higher than day (2.72% vs 1.81%).",
+            body,
+        ),
+        Paragraph(
+            "<b>Next Steps:</b> End free night delivery immediately, reallocate 8 Hyderabad/Gurugram night stores to save INR 1.03M/8 weeks, and test "
+            "2-store hub consolidation + INR 29 fee / INR 499 MOV in Bengaluru &amp; Mumbai.",
+            body,
+        ),
+        PageBreak(),
+
         Paragraph("1. Executive Summary", h1),
         Paragraph(
             "Zippto launched its midnight-to-4 AM (00:00–03:59 IST) grocery delivery vertical ('Night Owl') on 28 September 2026 across four cities "
