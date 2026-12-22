@@ -164,7 +164,7 @@ def run_itt_analysis(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
     ]
 
     results = [{
-        "metric": "Night conversion rate (>=1 night order)",
+        "metric": "Night order incidence (>=1 night order / assigned user; no exposure log)",
         "population": "Assigned users (42,000)",
         "treatment_n": n_t,
         "control_n": n_c,
