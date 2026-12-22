@@ -1,0 +1,3 @@
+segment,orders,total_gmv,total_discounts,total_delivery_fee,total_refund_gmv,total_net_revenue,total_rider_cost,total_packaging_cost,total_night_store_cost,total_contribution_inr,cm_per_order,cm_pct_of_net_rev,total_cm_refund_adj_inr,cm_refund_adj_per_order
+Night,29343,13940154.26,318078.94,339725.0,378998.28,3336581.57,1701894.0,205401.0,2060800.0,-631513.43,-21.52,-18.93,-714893.05,-24.36
+Day,144383,83063651.18,1693106.82,2165745.0,1503782.75,20067264.76,5026270.0,1010681.0,0.0,14030313.76,97.17,69.92,13699481.55,94.88

@@ -1,0 +1,9 @@
+check,treatment_value,control_value,p_value,status
+Group size split (50/50 SRM check),"21,098 (50.23%)","20,902 (49.77%)",0.3413,PASS
+City distribution balance (Chi-square),"Bengaluru:7255, Gurugram:3729, Hyderabad:3727, Mumbai:6387","Bengaluru:7119, Gurugram:3798, Hyderabad:3731, Mumbai:6254",0.4925,PASS
+Customer tenure at launch (days),253.6172,256.5688,0.0088,WARN
+Pre-launch orders per user (W1-W8),3.4076,3.4141,0.8257,PASS
+"Pre-launch GMV per user (W1-W8, INR)",1961.7794,1972.9106,0.5337,PASS
+Pre-launch AOV among active users (INR),575.6640,578.4925,0.1335,PASS
+Pre-launch on-time rate,0.6638,0.6677,0.231,PASS
+Pre-launch refunded GMV per user (INR),36.4905,34.5371,0.1363,PASS

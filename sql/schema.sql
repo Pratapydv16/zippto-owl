@@ -1,0 +1,14 @@
+-- Analytical Schema for Zippto Night Owl (DuckDB)
+-- Tables created by src/transformations.py:
+--   raw_orders                  : Unmodified raw CSV (340,249 rows)
+--   dim_customers               : Customer master (42,000 rows)
+--   dim_stores                  : Store master with night_enabled flag (28 rows; 16 night-enabled)
+--   dim_riders                  : Rider master (240 rows)
+--   fact_experiment_assignment  : Customer-level RCT assignment (42,000 rows)
+--   cost_rider_by_hour          : Hourly rider cost per order (24 rows)
+--   cost_parameters             : Gross margin (22%), packaging (7 INR), night store cost (2,300 INR/store-night)
+--   fact_orders_clean           : Deduplicated, non-test, DELIVERED orders with IST timestamps & linked refund_gmv (316,981 rows)
+--   fact_refunds_clean          : Deduplicated non-test REFUNDED rows (10,005 rows)
+--   fact_cancelled_clean        : Deduplicated non-test CANCELLED rows (8,661 rows)
+--   fact_store_nights           : Complete store-night grid for 16 night-enabled stores x 56 nights (896 rows)
+--   vw_order_unit_economics     : Order-level unit economics view joining cost parameters, hourly rider cost, and store-night allocation

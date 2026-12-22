@@ -1,0 +1,156 @@
+Question number,Business question,Final answer,SQL query / calculation,Definition,Validation
+1,Number of cleaned delivered orders across all 16 weeks,"316,981 delivered orders","SELECT COUNT(*) AS cleaned_delivered_orders
+FROM fact_orders_clean;",Unique non-test orders with status='DELIVERED' across all 16 weeks (2026-08-03 to 2026-11-22 IST).,Executed on zippto.duckdb; 1 result row(s) saved to outputs/tables/q01_result.csv
+2,"Net GMV (GMV minus refunds) by city since launch, ranked","#1 Bengaluru: INR 32,123,771.74; #2 Mumbai: INR 29,164,027.49; #3 Gurugram: INR 17,017,372.66; #4 Hyderabad: INR 16,815,852.52","SELECT
+    city_clean AS city,
+    COUNT(*) AS orders,
+    ROUND(SUM(gmv), 2) AS gross_gmv,
+    ROUND(SUM(refund_gmv), 2) AS refunded_gmv,
+    ROUND(SUM(net_gmv), 2) AS net_gmv,
+    RANK() OVER (ORDER BY SUM(net_gmv) DESC) AS city_rank
+FROM fact_orders_clean
+WHERE since_launch = TRUE
+GROUP BY city_clean
+ORDER BY city_rank;","Sum of (gmv - refund_gmv) for cleaned delivered orders placed >= 2026-09-28 00:00 IST, ranked descending by city.",Executed on zippto.duckdb; 4 result row(s) saved to outputs/tables/q02_result.csv
+3,Percentage of since-launch orders that are night orders,"16.89% (29,343 / 173,726)","SELECT
+    COUNT(*) FILTER (WHERE is_night) AS night_orders,
+    COUNT(*) AS total_orders_since_launch,
+    ROUND(100.0 * COUNT(*) FILTER (WHERE is_night) / COUNT(*), 4) AS night_order_share_pct
+FROM fact_orders_clean
+WHERE since_launch = TRUE;",Night orders (00:00-03:59 IST) / total cleaned delivered orders since 2026-09-28 00:00 IST * 100.,Executed on zippto.duckdb; 1 result row(s) saved to outputs/tables/q03_result.csv
+4,Average GMV order value of night and day orders since launch,Night: INR 475.08 | Day: INR 575.30,"SELECT
+    day_night,
+    COUNT(*) AS orders,
+    ROUND(AVG(gmv), 2) AS avg_gmv_aov
+FROM fact_orders_clean
+WHERE since_launch = TRUE
+GROUP BY day_night
+ORDER BY day_night DESC;","Mean gross GMV per cleaned delivered order since launch, split by Night (00:00-03:59 IST) vs Day.",Executed on zippto.duckdb; 2 result row(s) saved to outputs/tables/q04_result.csv
+5,On-time percentage for night and day orders since launch,Night: 80.31% | Day: 66.58%,"SELECT
+    day_night,
+    COUNT(*) AS orders,
+    COUNT(*) FILTER (WHERE on_time) AS on_time_orders,
+    ROUND(100.0 * COUNT(*) FILTER (WHERE on_time) / COUNT(*), 2) AS on_time_pct
+FROM fact_orders_clean
+WHERE since_launch = TRUE
+GROUP BY day_night
+ORDER BY day_night DESC;",Percentage of cleaned delivered orders since launch with delivered_minutes <= promised_minutes.,Executed on zippto.duckdb; 2 result row(s) saved to outputs/tables/q05_result.csv
+6,Contribution margin per order for night and day orders since launch (including zero-order store-nights),Night: INR -21.52/order | Day: INR 97.17/order,"WITH order_econ AS (
+    SELECT
+        day_night,
+        COUNT(*) AS orders,
+        SUM(net_revenue) AS total_net_revenue,
+        SUM(rider_cost_per_order) AS total_rider_cost,
+        SUM(packaging_cost_per_order) AS total_packaging_cost
+    FROM vw_order_unit_economics
+    WHERE since_launch = TRUE
+    GROUP BY day_night
+),
+store_night_total AS (
+    SELECT SUM(store_night_cost_inr) AS total_night_store_cost
+    FROM fact_store_nights
+)
+SELECT
+    oe.day_night,
+    oe.orders,
+    ROUND(oe.total_net_revenue
+        - oe.total_rider_cost
+        - oe.total_packaging_cost
+        - CASE WHEN oe.day_night = 'Night' THEN snt.total_night_store_cost ELSE 0.0 END, 2) AS total_contribution_inr,
+    ROUND((oe.total_net_revenue
+        - oe.total_rider_cost
+        - oe.total_packaging_cost
+        - CASE WHEN oe.day_night = 'Night' THEN snt.total_night_store_cost ELSE 0.0 END) / oe.orders, 2) AS contribution_margin_per_order
+FROM order_econ oe
+CROSS JOIN store_night_total snt
+ORDER BY oe.day_night DESC;","Net revenue [0.22*(GMV-discount)+delivery_fee] minus rider cost, packaging (7 INR), and full night store cost (2,300 INR * 896 store-nights).",Executed on zippto.duckdb; 2 result row(s) saved to outputs/tables/q06_result.csv
+7,City with the most negative contribution margin per night order,"Hyderabad (INR -52.14/night order; total INR -263,896.17)","WITH city_orders AS (
+    SELECT
+        city_clean AS city,
+        COUNT(*) AS night_orders,
+        SUM(net_revenue) AS total_net_revenue,
+        SUM(rider_cost_per_order) AS total_rider_cost,
+        SUM(packaging_cost_per_order) AS total_packaging_cost
+    FROM vw_order_unit_economics
+    WHERE since_launch = TRUE AND is_night = TRUE
+    GROUP BY city_clean
+),
+city_store_nights AS (
+    SELECT
+        city,
+        COUNT(*) AS store_nights,
+        SUM(store_night_cost_inr) AS total_night_store_cost
+    FROM fact_store_nights
+    GROUP BY city
+)
+SELECT
+    co.city,
+    co.night_orders,
+    csn.store_nights,
+    ROUND(co.total_net_revenue - co.total_rider_cost - co.total_packaging_cost - csn.total_night_store_cost, 2) AS total_night_cm_inr,
+    ROUND((co.total_net_revenue - co.total_rider_cost - co.total_packaging_cost - csn.total_night_store_cost) / co.night_orders, 2) AS cm_per_night_order
+FROM city_orders co
+JOIN city_store_nights csn ON co.city = csn.city
+ORDER BY cm_per_night_order ASC;","Night contribution margin per order by city since launch, including all store-nights (even zero-order) for that city.",Executed on zippto.duckdb; 4 result row(s) saved to outputs/tables/q07_result.csv
+8,Night repeat rate: % of customers with >=1 night order who placed >=2 night orders,"85.72% (7,687 / 8,968 night customers)","WITH cust_night AS (
+    SELECT
+        customer_id,
+        COUNT(*) AS night_order_count
+    FROM fact_orders_clean
+    WHERE since_launch = TRUE AND is_night = TRUE
+    GROUP BY customer_id
+)
+SELECT
+    COUNT(*) AS night_customers,
+    COUNT(*) FILTER (WHERE night_order_count >= 2) AS repeat_night_customers,
+    ROUND(100.0 * COUNT(*) FILTER (WHERE night_order_count >= 2) / COUNT(*), 2) AS night_repeat_rate_pct
+FROM cust_night;",Customers with >=2 cleaned delivered night orders since launch / customers with >=1 cleaned delivered night order since launch * 100.,Executed on zippto.duckdb; 1 result row(s) saved to outputs/tables/q08_result.csv
+9,Refunded GMV as a percentage of GMV for night and day orders since launch,Night: 2.72% | Day: 1.81%,"SELECT
+    day_night,
+    ROUND(SUM(gmv), 2) AS gross_gmv,
+    ROUND(SUM(refund_gmv), 2) AS refunded_gmv,
+    ROUND(100.0 * SUM(refund_gmv) / SUM(gmv), 4) AS refund_rate_pct
+FROM fact_orders_clean
+WHERE since_launch = TRUE
+GROUP BY day_night
+ORDER BY day_night DESC;","Sum(refund_gmv) / Sum(gmv) * 100 for cleaned delivered orders since launch, split by Night vs Day.",Executed on zippto.duckdb; 2 result row(s) saved to outputs/tables/q09_result.csv
+10,Number of duplicate order rows removed,"3,702 duplicate rows removed","SELECT
+    COUNT(*) AS raw_rows,
+    COUNT(DISTINCT order_id) AS unique_order_ids,
+    COUNT(*) - COUNT(DISTINCT order_id) AS duplicate_order_rows_removed
+FROM raw_orders;","Raw order rows (340,249) minus unique order_ids (336,547), comprising exact and cross-system duplicates.",Executed on zippto.duckdb; 1 result row(s) saved to outputs/tables/q10_result.csv
+11,Number of raw rows with UTC timestamps,"102,224 raw UTC rows","SELECT
+    COUNT(*) AS raw_utc_rows
+FROM raw_orders
+WHERE source_system = 'legacy_pos' AND created_at LIKE '%Z';",Raw order rows from legacy_pos with ISO-8601 UTC ('Z') timestamps.,Executed on zippto.duckdb; 1 result row(s) saved to outputs/tables/q11_result.csv
+12,"Experiment night orders per assigned user for free-delivery and control groups, and % lift",Free-delivery: 0.7467 | Control: 0.6501 | Lift: +14.85%,"WITH user_night AS (
+    SELECT
+        ea.customer_id,
+        ea.experiment_group,
+        COALESCE(COUNT(o.order_id), 0) AS night_orders
+    FROM fact_experiment_assignment ea
+    LEFT JOIN fact_orders_clean o
+        ON ea.customer_id = o.customer_id
+       AND o.since_launch = TRUE
+       AND o.is_night = TRUE
+    GROUP BY ea.customer_id, ea.experiment_group
+),
+grp AS (
+    SELECT
+        experiment_group,
+        COUNT(*) AS assigned_users,
+        SUM(night_orders) AS total_night_orders,
+        AVG(night_orders) AS night_orders_per_user
+    FROM user_night
+    GROUP BY experiment_group
+)
+SELECT
+    MAX(CASE WHEN experiment_group = 'free_delivery' THEN assigned_users END) AS treatment_users,
+    MAX(CASE WHEN experiment_group = 'control' THEN assigned_users END) AS control_users,
+    ROUND(MAX(CASE WHEN experiment_group = 'free_delivery' THEN night_orders_per_user END), 4) AS treatment_rate,
+    ROUND(MAX(CASE WHEN experiment_group = 'control' THEN night_orders_per_user END), 4) AS control_rate,
+    ROUND(100.0 * (
+        MAX(CASE WHEN experiment_group = 'free_delivery' THEN night_orders_per_user END) -
+        MAX(CASE WHEN experiment_group = 'control' THEN night_orders_per_user END)
+    ) / MAX(CASE WHEN experiment_group = 'control' THEN night_orders_per_user END), 2) AS lift_pct
+FROM grp;","Cleaned delivered night orders since launch per assigned user (denominator = all 42,000 assigned users in experiment_assignment), and % lift = (T - C)/C * 100.",Executed on zippto.duckdb; 1 result row(s) saved to outputs/tables/q12_result.csv

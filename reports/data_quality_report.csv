@@ -1,0 +1,8 @@
+Issue,Before,Affected,Action,After,Validation
+1. Raw orders ingested,340249,0,Preserved unmodified in data/raw/extracted/orders.csv,340249,Row count matches source CSV
+2. Mixed UTC & IST timestamps,340249,102224,Converted legacy_pos (*Z) from UTC to Asia/Kolkata (IST); kept app as IST,340249,Unparsed=0; 100% NIGHT15 in 00-03 IST
+3. Inconsistent city spellings,340249,102359,"Trimmed whitespace, lowercased, mapped 13 variants to 4 canonical cities",340249,Unmapped=0; 0 mismatches vs stores/riders
+4. Duplicate order rows (exact + cross-system),340249,3702,Deduplicated by order_id (1133 exact + 2569 cross-system/spelling),336547,Conflicting normalized duplicates=0; 0 dup order_ids remain
+"5. Test orders (is_test=True, C_TEST_QA, T*)",336547,900,Excluded 900 unique test orders (917 raw rows),335647,0 missing customer_ids in remaining non-test orders
+"6. Refund rows (negative GMV, status=REFUNDED)",335647,10005,Separated negative refund rows and linked via base_order_id to delivered orders,325642,All 10005 refunds matched DELIVERED base orders; 0 exceed GMV
+7. Cancelled orders (status=CANCELLED),325642,8661,Excluded cancelled orders from delivered-order analytical population,316981,"Clean delivered orders = 316,981; 0 null delivered_minutes"

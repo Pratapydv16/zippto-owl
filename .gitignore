@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data & Databases (do not commit large raw datasets or generated DBs)
+data/raw/*.zip
+data/raw/extracted/*.csv
+data/processed/*.parquet
+data/processed/*.duckdb
+data/processed/*.db
+data/processed/*.csv
+
+# Environment & Secrets
+.env
+.streamlit/secrets.toml
+
+# OS
+.DS_Store
+Thumbs.db

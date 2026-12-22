@@ -1,0 +1,15 @@
+check_name,passed,observed_value
+No duplicate clean order_ids,True,0.0
+Zero test orders in clean delivered,True,0.0
+Only DELIVERED status in clean delivered,True,0.0
+Zero negative GMV in clean delivered,True,0.0
+Zero null delivered_minutes in clean delivered,True,0.0
+Zero unmapped cities,True,0.0
+All customers exist in customers.csv,True,0.0
+All stores exist in stores.csv,True,0.0
+All riders exist in riders.csv,True,0.0
+All customers have experiment_group,True,0.0
+Zero night orders before launch,True,0.0
+Zero night orders on non-night-enabled stores,True,0.0
+Refunded GMV matches negative refund rows,True,0.0
+Unique experiment assignment per customer,True,0.0

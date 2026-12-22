@@ -1,0 +1,3 @@
+experiment_group,orders,total_gmv,total_discounts,total_delivery_fee,total_refund_gmv,total_net_revenue,total_rider_cost,total_packaging_cost,total_night_store_cost,total_contribution_inr,cm_per_order,cm_pct_of_net_rev,total_cm_refund_adj_inr,cm_refund_adj_per_order
+control,85101,47498927.27,985196.04,1412405.0,923267.36,11645425.87,3277610.0,595707.0,955309.47,6816799.4,80.1,58.54,6613680.58,77.72
+free_delivery,88625,49504878.17,1025989.72,1093065.0,959513.67,11758420.46,3450554.0,620375.0,1105490.53,6582000.93,74.27,55.98,6370907.93,71.89

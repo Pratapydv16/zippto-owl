@@ -1,0 +1,5 @@
+city,night_stores,total_store_nights,zero_order_store_nights,avg_orders_per_store_night,total_store_night_cost_inr
+Bengaluru,4,224,0,44.96,515200.0
+Gurugram,4,224,0,23.39,515200.0
+Hyderabad,4,224,0,22.59,515200.0
+Mumbai,4,224,0,40.06,515200.0

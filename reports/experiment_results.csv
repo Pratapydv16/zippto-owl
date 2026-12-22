@@ -1,0 +1,12 @@
+metric,population,treatment_n,control_n,treatment_mean,control_mean,abs_diff,rel_lift_pct,ci_95_low,ci_95_high,test_used,p_value,p_value_fdr_bh,significant_fdr_5pct
+Night conversion rate (>=1 night order),"Assigned users (42,000)",21098,20902,0.21528,0.21175,0.00353,1.67,-0.00431,0.01137,Two-proportion z-test,0.377279,0.461119,False
+Night orders per assigned user,"Assigned users (42,000)",21098,20902,0.7467,0.6501,0.0966,14.85,0.068,0.1258,Welch t-test + Customer Bootstrap CI,0.0,0.0,True
+Overall orders per assigned user,"Assigned users (42,000)",21098,20902,4.2006,4.0714,0.1292,3.17,0.0628,0.1954,Welch t-test + Customer Bootstrap CI,0.000115,0.000298,True
+Day orders per assigned user,"Assigned users (42,000)",21098,20902,3.4539,3.4213,0.0326,0.95,-0.0247,0.0908,Welch t-test + Customer Bootstrap CI,0.27517,0.378359,False
+Order frequency (orders / active user),Active post-launch users,18882,18698,4.6936,4.5513,0.1423,3.13,0.0819,0.2077,Welch t-test + Customer Bootstrap CI,3e-05,0.000111,True
+Customer-level AOV (INR),Active post-launch users,18882,18698,563.1214,560.7464,2.375,0.42,-1.2452,5.8521,Welch t-test + Customer Bootstrap CI,0.169077,0.265693,False
+GMV per assigned user (INR),"Assigned users (42,000)",21098,20902,2346.4252,2272.4585,73.9667,3.25,35.6237,111.6579,Welch t-test + Customer Bootstrap CI,0.000135,0.000298,True
+Discounts per assigned user (INR),"Assigned users (42,000)",21098,20902,48.6297,47.1341,1.4957,3.17,0.2884,2.8379,Welch t-test + Customer Bootstrap CI,0.018366,0.033671,True
+Contribution margin per assigned user (INR),"Assigned users (42,000)",21098,20902,311.9727,326.1314,-14.1587,-4.34,-20.0407,-7.9731,Welch t-test + Customer Bootstrap CI,8e-06,4.6e-05,True
+Customer-level refund rate,Active post-launch users,18882,18698,0.0192,0.0191,0.0,0.2,-0.0015,0.0015,Welch t-test + Customer Bootstrap CI,0.958093,0.975036,False
+Customer-level on-time rate,Active post-launch users,18882,18698,0.6835,0.6836,-0.0001,-0.01,-0.0062,0.006,Welch t-test + Customer Bootstrap CI,0.975036,0.975036,False

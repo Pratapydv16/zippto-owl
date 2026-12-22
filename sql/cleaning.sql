@@ -1,0 +1,7 @@
+-- Cleaning & Normalization Reference SQL (mirrors src/cleaning.py)
+-- 1. Timestamp normalization: legacy_pos (*Z) converted from UTC to Asia/Kolkata (IST); app kept as IST.
+-- 2. City standardization: trimmed, lowercased, mapped 13 variants -> Bengaluru, Mumbai, Gurugram, Hyderabad.
+-- 3. Deduplication: ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY source_system) = 1 removes 3,702 duplicate rows.
+-- 4. Test exclusion: WHERE is_test = FALSE removes 900 unique test orders (917 raw rows).
+-- 5. Refund separation: REFUNDED rows (-R suffix) aggregated by base_order_id and joined onto DELIVERED orders.
+-- 6. Delivered population: WHERE status = 'DELIVERED' yields 316,981 clean delivered orders.
