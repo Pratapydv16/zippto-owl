@@ -34,6 +34,13 @@ st.markdown(DARK_NAVY_CSS, unsafe_allow_html=True)
 @st.cache_data(ttl=300)
 def load_dashboard_data() -> dict:
     """Load validated analytical tables from DuckDB and pre-computed report CSVs."""
+    if not DB_PATH.exists():
+        st.error(
+            "The analytical database could not be found. "
+            "Ensure `data/processed/zippto.duckdb` is present in the deployment."
+        )
+        st.stop()
+
     con = duckdb.connect(str(DB_PATH), read_only=True)
     orders = con.execute("""
         SELECT

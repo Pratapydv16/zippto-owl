@@ -19,6 +19,7 @@ data/raw/*.zip
 data/raw/extracted/*.csv
 data/processed/*.parquet
 data/processed/*.duckdb
+!data/processed/zippto.duckdb
 data/processed/*.db
 data/processed/*.csv
 
